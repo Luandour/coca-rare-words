@@ -14,7 +14,7 @@ h1{font-size:30px;letter-spacing:-.02em;margin:0;background:linear-gradient(90de
 .dz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 16px;border:2px dashed var(--bd);border-radius:14px;cursor:pointer;color:var(--mut);transition:.15s;text-align:center}
 .dz svg{width:30px;height:30px;stroke:var(--ac);margin-bottom:4px}.dz b{color:var(--fg);font-size:15px}.dz small{opacity:.8}
 .dz:hover,body.drop .dz{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,transparent)}
-#f{display:none}#src{margin-top:10px}#src:empty{display:none}
+#f{display:none}#msg{margin-top:8px;color:var(--mut)}#msg:empty{display:none}#src{margin-top:10px}#src:empty{display:none}
 .chip{display:inline-flex;gap:4px;align-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);border-radius:999px;padding:3px 4px 3px 12px;margin:0 6px 4px 0;font-weight:600}
 .chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 8px;font-size:13px;border-radius:50%}.chip button:hover{background:#8883}
 details.pd{margin-top:12px;border:1px solid var(--bd);border-radius:12px;padding:0 14px}
@@ -44,13 +44,14 @@ input[type=number]{width:92px;cursor:text;text-align:center;font-weight:600}inpu
 .tw{overflow:auto;max-height:66vh;border:1px solid var(--bd);border-radius:14px;margin-top:10px}
 table{border-collapse:separate;border-spacing:0;width:100%}
 th{position:sticky;top:0;z-index:2;background:var(--card);text-align:left;padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid var(--bd)}
-td{padding:8px 14px;border-bottom:1px solid var(--bd)}th.n,td.n{text-align:right}
+td{padding:8px 14px;border-bottom:1px solid var(--bd)}th.n,td.n{text-align:right}th[data-k]{cursor:pointer;user-select:none}th[data-k]:hover{color:var(--fg)}th.on{color:var(--ac)}th.on::after{content:" ▼"}th.on.asc::after{content:" ▲"}
 #tb tr{cursor:pointer;background:color-mix(in srgb,var(--c) 9%,transparent);transition:background .1s}
 #tb tr:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}#tb td:first-child{border-left:4px solid var(--c);color:var(--mut);width:56px}
-#tb td:nth-child(2){font-size:15px;font-weight:700}#tb td:nth-child(3){color:var(--mut)}
+#tb td:nth-child(2){font-size:15px}#tb td:nth-child(3){color:var(--mut)}
 .rk{display:inline-block;min-width:58px;text-align:center;padding:1px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
 .empty{text-align:center;color:var(--mut);padding:44px 10px}
 details.dp{margin-top:14px;color:var(--mut)}details.dp summary{cursor:pointer;font-weight:600}#dr{padding:8px 0;line-height:1.8}
+.hw{font-size:15px}
 mark{background:#ffd84d;color:#000;border-radius:4px;padding:0 3px}
 #tip,#det{background:var(--card);color:var(--fg);border:1px solid var(--bd);box-shadow:var(--sh)}
 #tip{position:fixed;z-index:50;max-width:440px;border-radius:12px;padding:10px 12px;pointer-events:none;font-size:13px;backdrop-filter:blur(8px)}
@@ -64,25 +65,25 @@ mark{background:#ffd84d;color:#000;border-radius:4px;padding:0 3px}
 <p class="sub">Import subtitle files or paste a transcript. Hide the common words, and hover any word to see when it is said. Click a row to pin the full list.</p>
 
 <div class="card">
- <label class="dz" for="f"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drop subtitle files here, or click to browse</b><small>.srt · .vtt · .ass · .txt — several files at once are fine</small></label>
- <input type="file" id="f" multiple accept=".srt,.vtt,.ass,.ssa,.txt,.md">
+ <label class="dz" for="f"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drop subtitle files here, or click to browse</b><small>.srt · .vtt · .ass · .txt — or an .mkv video with built-in subtitles</small></label>
+ <input type="file" id="f" multiple accept=".srt,.vtt,.ass,.ssa,.txt,.md,.mkv,.webm,.mp4,.m4v,.mov">
  <div id="src"></div>
+ <div id="msg"></div>
  <details class="pd" id="pd"><summary>Paste text instead <span id="pl"></span></summary>
   <textarea id="t" placeholder="Paste text or a transcript here (timestamps like 0:12 are understood)…"></textarea>
   <button class="p" id="go">Analyze pasted text</button></details>
 </div>
 
 <div class="card">
- <div class="ctl"><label class="t" for="n">Hide the most common</label><input type="number" id="n" min="0" max="60000" step="500" value="5000"><span class="t">words</span>
-  <input type="range" id="r" min="0" max="60000" step="500" value="5000"><span class="chips" id="ch"></span></div>
+ <div class="ctl"><label class="t" for="n">Hide the most common</label><input type="number" id="n" min="0" max="60000" step="500" value="7000"><span class="t">words</span>
+  <input type="range" id="r" min="0" max="60000" step="500" value="7000"><span class="chips" id="ch"></span></div>
  <div class="ctl"><label class="sw"><input type="checkbox" id="g" checked><i></i>Group word forms <span style="color:var(--mut)">(running, ran → run)</span></label>
-  <label class="sw" style="gap:6px">Order <select id="o"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="appear">Order of appearance</option></select></label>
-  <span class="sp"></span><button id="cp">Copy words</button><button id="csv">Download CSV</button></div>
+    <span class="sp"></span><button id="cp">Copy words</button><button id="csv">Download CSV</button></div>
 </div>
 
 <div id="stats"></div>
 <div class="lg"><span class="b0">rank under 10k</span><span class="b1">10–20k</span><span class="b2">20–30k</span><span class="b3">30–40k</span><span class="b4">40k +</span></div>
-<div class="tw" id="tw" hidden><table><thead><tr><th>#</th><th>Word</th><th>Forms in text</th><th class="n">Count</th><th class="n">First seen</th><th class="n">COCA rank</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="tw" id="tw" hidden><table><thead id="th"><tr><th>#</th><th data-k="word">Word</th><th>Forms in text</th><th class="n" data-k="count">Count</th><th class="n" data-k="first">First seen</th><th class="n" data-k="rank">COCA rank</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="empty" id="empty"></div>
 <details class="dp"><summary>Dropped words (names, informal speech, fragments)</summary><div id="dr"></div></details>
 </div>
@@ -132,8 +133,63 @@ function parseSubs(raw,fi){
  return cues.map(c=>({f:fi,t:c.t,text:c.text.replace(/\s+/g," ").trim()})).filter(c=>c.text);
 }
 
+
+/* ---------- subtitles built into video files (Matroska: .mkv / .webm) ---------- */
+class FR{constructor(f){this.f=f;this.b=new Uint8Array(0);this.s=0}
+ async get(p,n){if(!(p>=this.s&&p+n<=this.s+this.b.length)){this.s=p;this.b=new Uint8Array(await this.f.slice(p,Math.min(p+Math.max(n,131072),this.f.size)).arrayBuffer())}return this.b.subarray(p-this.s,Math.min(p-this.s+n,this.b.length))}}
+const vlen=b=>b?Math.clz32(b)-23:0;
+function vid(a,i){const n=vlen(a[i]);let v=0;for(let k=0;k<n;k++)v=v*256+a[i+k];return[v,n]}
+function vsz(a,i){const n=vlen(a[i]);let v=a[i]&(255>>n),u=v===(255>>n);for(let k=1;k<n;k++){v=v*256+a[i+k];if(a[i+k]!==255)u=false}return[u?-1:v,n]}
+async function head(r,p){const a=await r.get(p,16);if(a.length<2)return null;const[id,n]=vid(a,0);if(!n)return null;const[sz,m]=vsz(a,n);if(!m)return null;return{id,sz,hl:n+m,p}}
+function kids(a){const o=[];let i=0;while(i<a.length-1){const[id,n]=vid(a,i);if(!n)break;const[sz,m]=vsz(a,i+n);if(!m)break;const s=i+n+m,e=sz<0?a.length:Math.min(a.length,s+sz);o.push({id,d:a.subarray(s,e)});i=e}return o}
+const num=d=>{let v=0;for(const x of d)v=v*256+x;return v},str=d=>new TextDecoder().decode(d).replace(/\0+$/,"");
+function tracksOf(d){return kids(d).filter(k=>k.id===0xAE).map(te=>{const t={};for(const k of kids(te.d)){
+ if(k.id===0xD7)t.n=num(k.d);else if(k.id===0x83)t.type=num(k.d);else if(k.id===0x86)t.codec=str(k.d);else if(k.id===0x22B59C)t.lang=str(k.d);else if(k.id===0x22B59D)t.bcp=str(k.d);else if(k.id===0x536E)t.name=str(k.d);
+ else if(k.id===0x6D80)for(const ce of kids(k.d))if(ce.id===0x6240)for(const cc of kids(ce.d))if(cc.id===0x5034){t.comp={a:0};for(const x of kids(cc.d)){if(x.id===0x4254)t.comp.a=num(x.d);if(x.id===0x4255)t.comp.s=x.d}}}
+ return t})}
+const isEn=t=>/^en/i.test(t.bcp||"")||/^eng?$/i.test(t.lang||"")||/english/i.test(t.name||"");
+const bad=t=>/sign|song|forced|comment/i.test(t.name||"")?1:0;
+async function unz(d){return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer())}
+async function mkvSubs(file,say){
+ const r=new FR(file);let p=0,h;
+ while((h=await head(r,p))&&h.id!==0x18538067)p+=h.hl+Math.max(h.sz,0);
+ if(!h)throw new Error("This doesn't look like a readable .mkv/.webm file.");
+ const segEnd=h.sz<0?file.size:h.p+h.hl+h.sz;p=h.p+h.hl;
+ let scale=1e6,want=null,cues=[],cnt=0;const END=new Set([0x1F43B675,0x1C53BB6B,0x1254C367,0x1043A770,0x1941A469,0x114D9B74,0x1549A966,0x1654AE6B]);
+ async function blk(pos,len,ct){const a=await r.get(pos,8),[tn,n]=vsz(a,0);if(tn!==want.n)return;
+  let rel=(a[n]<<8)|a[n+1];if(rel>32767)rel-=65536;let d=(await r.get(pos,len)).slice(n+3);
+  if(want.comp){if(want.comp.a===0)d=await unz(d);else if(want.comp.a===3&&want.comp.s){const z=new Uint8Array(want.comp.s.length+d.length);z.set(want.comp.s);z.set(d,want.comp.s.length);d=z}}
+  let s=str(d);if(/ASS|SSA/.test(want.codec))s=s.split(",").slice(8).join(",");else if(/WEBVTT/.test(want.codec))s=s.split("\n").slice(2).join("\n");
+  s=cueClean(s).replace(/\s+/g," ").trim();if(s)cues.push({t:(ct+rel)*scale/1e9,text:s})}
+ while(p<segEnd&&(h=await head(r,p))){
+  if(h.id===0x1549A966){for(const k of kids(await r.get(p+h.hl,h.sz)))if(k.id===0x2AD7B1)scale=num(k.d)}
+  else if(h.id===0x1654AE6B){const all=tracksOf(await r.get(p+h.hl,h.sz)),subs=all.filter(t=>t.type===17);
+   const txt=subs.filter(t=>/^S_TEXT\/(UTF8|ASS|SSA|WEBVTT)$/.test(t.codec||"")),en=txt.filter(isEn).sort((a,b)=>bad(a)-bad(b));
+   if(!en.length){const langs=[...new Set(subs.map(t=>(t.name||t.lang||"?")+(txt.includes(t)?"":" (image)")))].join(", ");
+    throw new Error(subs.length?`No English text subtitle track found. Tracks in this file: ${langs}.`:"This video has no built-in subtitle tracks.")}
+   want=en[0]}
+  else if(h.id===0x1F43B675&&want){const ce=h.sz<0?segEnd:p+h.hl+h.sz;let q=p+h.hl,ct=0,c;
+   while(q<ce&&(c=await head(r,q))){if(END.has(c.id))break;
+    if(c.id===0xE7)ct=num(await r.get(q+c.hl,c.sz));
+    else if(c.id===0xA3)await blk(q+c.hl,c.sz,ct);
+    else if(c.id===0xA0){let g=q+c.hl;const ge=g+c.sz;let x;while(g<ge&&(x=await head(r,g))){if(x.id===0xA1)await blk(g+x.hl,x.sz,ct);g+=x.hl+x.sz}}
+    q+=c.hl+Math.max(c.sz,0);if(++cnt%300===0)say(Math.round(q/file.size*100))}
+   p=q;continue}
+  p+=h.hl+Math.max(h.sz,0)}
+ if(!want)throw new Error("No subtitle information found in this file.");
+ cues.sort((a,b)=>a.t-b.t);
+ return{cues,label:`${want.name||"English"} (${want.codec.replace("S_TEXT/","")})`}}
+async function addVideo(f){const say=m=>$("msg").textContent=m;
+ try{const h=new Uint8Array(await f.slice(0,12).arrayBuffer());
+  if(String.fromCharCode(...h.slice(4,8))==="ftyp")throw new Error("MP4/MOV files can't be read in the browser. Extract the subtitles first, e.g. ffmpeg -i video.mp4 -map 0:s:0 subs.srt, then drop the .srt here.");
+  if(h[0]!==0x1A||h[1]!==0x45)throw new Error("Unsupported video format. Use .mkv or .webm, or drop the subtitle file itself.");
+  say(`Scanning ${f.name}…`);const r=await mkvSubs(f,p=>say(`Scanning ${f.name}… ${p}%`)),name=`${f.name} · ${r.label}`;
+  if(!r.cues.length)throw new Error("The English subtitle track is empty.");
+  sources=sources.filter(s=>s.name!==name);sources.push({name,cues:r.cues});say("")}
+ catch(e){say("⚠ "+e.message)}}
+
 /* ---------- analysis ---------- */
-let CUES=[],names=[],sources=[],data=[],view=[];
+let CUES=[],names=[],sources=[],data=[],view=[],sk="rank",sd=-1;   // sd: -1 = descending (rarest first)
 const band=r=>r<10000?0:r<20000?1:r<30000?2:r<40000?3:4;
 function analyse(group){const M=new Map();let k=0;
  CUES.forEach((c,ci)=>{for(const tok of c.text.match(/[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?/g)||[]){const w=clitic(tok);if(!w)continue;
@@ -151,35 +207,39 @@ function snip(text,d){const re=new RegExp("\\b("+[...d.f.keys()].map(x=>x.replac
 function occ(d,limit,pin){const n=d.o.length,list=d.o.slice(0,limit||n);
  return list.map(ci=>`<div class="oc"><span class="tm" ${pin?`data-t="${CUES[ci].t??""}"`:""}>${when(ci)}</span>${snip(CUES[ci].text,d)}</div>`).join("")+(limit&&n>limit?`<div><i>…and ${n-limit} more lines — click the row to pin them all</i></div>`:"")}
 function pin(d){const det=$("det");det.hidden=false;
- det.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><b style="font-size:15px">${esc(d.w)}</b><span style="flex:1;opacity:.7">rank ${d.r||"—"} · ${d.c}× in ${d.o.length} lines · ${esc([...d.f.keys()].join(", "))}</span><button id="dx">✕</button></div>`+occ(d,0,true)+(CUES.some(c=>c.t!=null)?`<div style="opacity:.6;margin-top:6px;font-size:12px">Click a time to copy it.</div>`:"");
+ det.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><span class="hw">${esc(d.w)}</span><span style="flex:1;opacity:.7">rank ${d.r||"—"} · ${d.c}× in ${d.o.length} lines · ${esc([...d.f.keys()].join(", "))}</span><button id="dx">✕</button></div>`+occ(d,0,true)+(CUES.some(c=>c.t!=null)?`<div style="opacity:.6;margin-top:6px;font-size:12px">Click a time to copy it.</div>`:"");
  $("dx").onclick=()=>det.hidden=true}
-function render(){const T=+$("n").value,o=$("o").value;
+function render(){const T=+$("n").value;
  view=data.filter(d=>d.r&&!d.inf&&d.r>T);
- const cmp={rare:(a,b)=>(b.r||0)-(a.r||0)||a.w.localeCompare(b.w),common:(a,b)=>(a.r||0)-(b.r||0)||a.w.localeCompare(b.w),appear:(a,b)=>a.i-b.i}[o];view.sort(cmp);
+ const val={word:d=>d.w,count:d=>d.c,first:d=>d.o[0],rank:d=>d.r}[sk];
+ view.sort((a,b)=>{const x=val(a),y=val(b);return(typeof x=="string"?x.localeCompare(y):x-y)*sd||(sk=="first"?a.i-b.i:a.w.localeCompare(b.w))});
+ document.querySelectorAll("#th th[data-k]").forEach(h=>{h.classList.toggle("on",h.dataset.k==sk);h.classList.toggle("asc",sd>0)});
  const hid=data.filter(d=>d.r&&!d.inf&&d.r<=T).length,dr=data.filter(d=>!d.r||d.inf);
  $("stats").innerHTML=data.length?`<span class="pill"><b>${CUES.length}</b> lines</span><span class="pill"><b>${data.length}</b> unique words</span><span class="pill"><b>${hid}</b> hidden (rank ≤ ${T})</span><span class="pill"><b>${dr.length}</b> dropped</span><span class="pill hi"><b>${view.length}</b> showing</span>`:"";
  $("empty").textContent=data.length?(view.length?"":"Every word is hidden at this threshold. Lower the number above to see more."):"Drop a subtitle file above, or paste some text, to get started.";
  $("empty").hidden=!!view.length;$("tw").hidden=!view.length;
  const L=a=>a.map(d=>esc(d.w)+(d.c>1?"×"+d.c:"")).join(", ")||"—";
  $("dr").innerHTML=data.length?`<b>Informal speech:</b> ${L(dr.filter(d=>d.inf))}<br><b>Not in COCA (names, fragments, unknown):</b> ${L(dr.filter(d=>!d.r&&!d.inf))}`:"";
- $("tb").innerHTML=view.map((d,i)=>`<tr class="b${band(d.r)}" data-i="${i}"><td>${i+1}</td><td><b>${esc(d.w)}</b></td><td>${esc([...d.f.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", "))}</td><td class="n">${d.c}</td><td class="n">${when(d.o[0])}</td><td class="n"><span class="rk">${d.r}</span></td></tr>`).join("")}
+ $("tb").innerHTML=view.map((d,i)=>`<tr class="b${band(d.r)}" data-i="${i}"><td>${i+1}</td><td>${esc(d.w)}</td><td>${esc([...d.f.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", "))}</td><td class="n">${d.c}</td><td class="n">${when(d.o[0])}</td><td class="n"><span class="rk">${d.r}</span></td></tr>`).join("")}
 function chips(){$("src").innerHTML=sources.map((s,i)=>`<span class="chip">${esc(s.name)}<button data-x="${i}">✕</button></span>`).join("")}
 function build(){CUES=[];names=[];const all=[...sources],p=$("t").value.trim();if(p)all.push({name:"pasted text",raw:p});
- all.forEach((s,i)=>{names.push(s.name);CUES.push(...parseSubs(s.raw,i))});data=analyse($("g").checked);chips();render()}
+ all.forEach((s,i)=>{names.push(s.name);for(const c of s.cues||parseSubs(s.raw,i))CUES.push({f:i,t:c.t,text:c.text})});data=analyse($("g").checked);chips();render()}
 async function addFiles(files){for(const f of files){
+ if(/\.(mkv|webm|mp4|m4v|mov)$/i.test(f.name)||/^video\//.test(f.type)){await addVideo(f);continue}
  const raw=await f.text();sources=sources.filter(s=>s.name!==f.name);sources.push({name:f.name,raw})}build()}
 $("f").onchange=e=>{addFiles(e.target.files);e.target.value=""};
 $("src").onclick=e=>{const x=e.target.dataset.x;if(x!=null){sources.splice(+x,1);build()}};
 ["dragover","dragenter"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();document.body.classList.add("drop")}));
 ["dragleave","drop"].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();document.body.classList.remove("drop")}));
 document.addEventListener("drop",e=>{if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
-$("go").onclick=()=>{build();$("pd").open=false};$("t").oninput=()=>{const n=$("t").value.length;$("pl").textContent=n?`(${n.toLocaleString()} characters)`:""};$("g").onchange=build;$("o").onchange=render;
+$("go").onclick=()=>{build();$("pd").open=false};$("t").oninput=()=>{const n=$("t").value.length;$("pl").textContent=n?`(${n.toLocaleString()} characters)`:""};$("g").onchange=build;
+$("th").onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(k==sk)sd=-sd;else{sk=k;sd=k=="word"||k=="first"?1:-1}render()};
 $("n").oninput=()=>{$("r").value=$("n").value;render()};$("r").oninput=()=>{$("n").value=$("r").value;render()};
-[3000,5000,10000,20000,30000,40000].forEach(v=>{const b=document.createElement("button");b.textContent=v/1000+"k";b.onclick=()=>{$("n").value=$("r").value=v;render()};$("ch").appendChild(b)});
+[3000,5000,7000,10000,20000,30000,40000].forEach(v=>{const b=document.createElement("button");b.textContent=v/1000+"k";b.onclick=()=>{$("n").value=$("r").value=v;render()};$("ch").appendChild(b)});
 /* hover tooltip + click to pin + seek */
 const tip=$("tip"),tb=$("tb");
 tb.onmousemove=e=>{const tr=e.target.closest("tr");if(!tr){tip.hidden=true;return}
- if(tip.dataset.i!==tr.dataset.i){const d=view[+tr.dataset.i];tip.innerHTML=`<b>${esc(d.w)}</b> · ${d.o.length} line${d.o.length>1?"s":""}`+occ(d,8);tip.dataset.i=tr.dataset.i}
+ if(tip.dataset.i!==tr.dataset.i){const d=view[+tr.dataset.i];tip.innerHTML=`<span class="hw">${esc(d.w)}</span> · ${d.o.length} line${d.o.length>1?"s":""}`+occ(d,8);tip.dataset.i=tr.dataset.i}
  tip.hidden=false;tip.style.left=Math.max(6,Math.min(e.clientX+16,innerWidth-tip.offsetWidth-10))+"px";tip.style.top=Math.max(6,Math.min(e.clientY+16,innerHeight-tip.offsetHeight-10))+"px"};
 tb.onmouseleave=()=>{tip.hidden=true;tip.dataset.i=""};
 tb.onclick=e=>{const tr=e.target.closest("tr");if(tr)pin(view[+tr.dataset.i])};
