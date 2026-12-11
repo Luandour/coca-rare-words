@@ -20,6 +20,9 @@ mark{background:#ffd84d;color:#000;border-radius:3px;padding:0 2px}
 #det{position:fixed;right:14px;bottom:14px;width:400px;max-height:55vh;overflow:auto;z-index:40;background:Canvas;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;box-shadow:0 6px 24px #0005}
 #vw{position:fixed;left:14px;bottom:14px;width:340px;z-index:40;background:Canvas;border:1px solid var(--bd);border-radius:10px;padding:6px}#vw video{width:100%;border-radius:6px}
 .chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:14px;padding:1px 4px 1px 10px;margin-right:6px}.chip button{border:0;padding:0 6px}
+.b0{--c:#e5484d}.b1{--c:#f76808}.b2{--c:#d9a400}.b3{--c:#30a46c}.b4{--c:#8e4ec6}
+#tb tr[class^=b]{background:color-mix(in srgb,var(--c) 14%,transparent)}#tb tr[class^=b] td:first-child{border-left:4px solid var(--c)}
+td.rk{color:var(--c);font-weight:700}.lg{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;margin:2px 0 8px}.lg span{color:var(--c);font-weight:600}
 #tb tr{cursor:pointer}#tb tr:hover td{background:#8882}[hidden]{display:none!important}.drop{outline:3px dashed var(--ac);outline-offset:-8px}
 </style></head><body>
 <h1>COCA Rare Word Finder</h1>
@@ -36,6 +39,7 @@ mark{background:#ffd84d;color:#000;border-radius:3px;padding:0 2px}
 <label>Order <select id="o"><option value="rare">Rarest first</option><option value="common">Most common first</option><option value="appear">Order of appearance</option></select></label>
 <button id="csv">Download CSV</button><button id="cp">Copy words</button></div>
 <div id="stats"></div>
+<div class="lg"><span class="b0">■ rank under 10k</span><span class="b1">■ 10–20k</span><span class="b2">■ 20–30k</span><span class="b3">■ 30–40k</span><span class="b4">■ 40k+</span></div>
 <details style="margin:6px 0"><summary>Dropped words (names, informal speech, fragments)</summary><div id="dr" style="padding:6px 0"></div></details>
 <div class="tw"><table><thead><tr><th>#</th><th>Word</th><th>Forms in text</th><th class="n">Count</th><th class="n">First seen</th><th class="n">COCA rank</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div id="tip" hidden></div>
@@ -87,6 +91,7 @@ function parseSubs(raw,fi){
 
 /* ---------- analysis ---------- */
 let CUES=[],names=[],sources=[],data=[],view=[];
+const band=r=>r<10000?0:r<20000?1:r<30000?2:r<40000?3:4;
 function analyse(group){const M=new Map();let k=0;
  CUES.forEach((c,ci)=>{for(const tok of c.text.match(/[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?/g)||[]){const w=clitic(tok);if(!w)continue;
   let l=group&&!PRON.has(w)?lemma(w):w;if(!R.has(l)&&tok===tok.toLowerCase()&&w.length>=5){const f=fix(w);if(f)l=f}
@@ -112,7 +117,7 @@ function render(){const T=+$("n").value,o=$("o").value;
  $("stats").textContent=data.length?`${CUES.length} lines · ${data.length} unique words · ${hid} hidden (rank ≤ ${T}) · ${dr.length} dropped · showing ${view.length}`:"";
  const L=a=>a.map(d=>esc(d.w)+(d.c>1?"×"+d.c:"")).join(", ")||"—";
  $("dr").innerHTML=data.length?`<b>Informal speech:</b> ${L(dr.filter(d=>d.inf))}<br><b>Not in COCA (names, fragments, unknown):</b> ${L(dr.filter(d=>!d.r&&!d.inf))}`:"";
- $("tb").innerHTML=view.map((d,i)=>`<tr data-i="${i}"><td>${i+1}</td><td><b>${esc(d.w)}</b></td><td>${esc([...d.f.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", "))}</td><td class="n">${d.c}</td><td class="n">${when(d.o[0])}</td><td class="n">${d.r}</td></tr>`).join("")}
+ $("tb").innerHTML=view.map((d,i)=>`<tr class="b${band(d.r)}" data-i="${i}"><td>${i+1}</td><td><b>${esc(d.w)}</b></td><td>${esc([...d.f.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).join(", "))}</td><td class="n">${d.c}</td><td class="n">${when(d.o[0])}</td><td class="n rk">${d.r}</td></tr>`).join("")}
 function chips(){$("src").innerHTML=sources.map((s,i)=>`<span class="chip">${esc(s.name)}<button data-x="${i}">✕</button></span>`).join("")}
 function build(){CUES=[];names=[];const all=[...sources],p=$("t").value.trim();if(p)all.push({name:"pasted text",raw:p});
  all.forEach((s,i)=>{names.push(s.name);CUES.push(...parseSubs(s.raw,i))});data=analyse($("g").checked);chips();render()}
