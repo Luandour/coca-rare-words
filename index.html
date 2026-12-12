@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rare Word Finder</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5fb;--card:#fff;--fg:#1b2133;--mut:#6a7389;--bd:#e2e6f0;--ac:#5b4bdb;--ac2:#0aa5c9;--sh:0 1px 2px #1b213312,0 10px 30px #1b21331c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d111f;--card:#161b2e;--fg:#e9ecf7;--mut:#97a0ba;--bd:#273050;--ac:#8b7dff;--ac2:#35c8e8;--sh:0 1px 2px #0007,0 10px 32px #0008}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic UI","Meiryo",Arial,sans-serif;color:var(--fg);
+ background:radial-gradient(900px 380px at 8% -8%,#5b4bdb26,transparent),radial-gradient(700px 320px at 100% 0,#0aa5c91f,transparent),var(--bg)}
+.wrap{max-width:900px;margin:0 auto;padding:64px 20px 60px}
+h1{font-size:38px;letter-spacing:-.025em;margin:0;display:inline-block;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:8px 0 0;max-width:640px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:38px}
+a.card{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--bd);border-radius:20px;box-shadow:var(--sh);padding:26px 26px 22px;transition:transform .15s,border-color .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 14px 40px color-mix(in srgb,var(--ac) 28%,transparent)}
+a.card:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac)}
+.big{font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.card p{margin:4px 0 0;color:var(--mut)}
+.go{margin-top:auto;padding-top:18px;font-weight:700;color:var(--ac)}
+.go::after{content:" →";transition:margin .15s}a.card:hover .go::after{margin-left:6px}
+.note{font-size:13px;opacity:.9}
+.dots{display:flex;gap:5px;margin:12px 0 4px}.dots i{width:22px;height:8px;border-radius:99px}
+footer{margin-top:44px;color:var(--mut);font-size:13px;max-width:640px}
+</style></head><body>
+<div class="wrap">
+ <h1>Rare Word Finder</h1>
+ <p class="sub">Import subtitle files or paste a transcript, hide the words you already know, and see the rarest ones first, with the times they are said.</p>
+ <div class="grid">
+  <a class="card" href="coca/">
+   <span class="tag">English</span>
+   <span class="big">COCA</span>
+   <p>Ranks words with a 60,000-word COCA frequency list. Opens instantly.</p>
+   <div class="dots"><i style="background:#e5484d"></i><i style="background:#f76808"></i><i style="background:#c99700"></i><i style="background:#2a9d68"></i><i style="background:#8e4ec6"></i></div>
+   <span class="go">Open the English tool</span>
+  </a>
+  <a class="card" href="japanese/">
+   <span class="tag">日本語</span>
+   <span class="big">Japanese</span>
+   <p>Puts words in dictionary form and ranks them with the JPDB frequency list, with readings.</p>
+   <p class="note">The first visit downloads about 20 MB (the dictionary); after that it is cached.</p>
+   <span class="go">Open the Japanese tool</span>
+  </a>
+ </div>
+ <footer>Everything runs in your browser; your files are never uploaded.</footer>
+</div>
+</body></html>
