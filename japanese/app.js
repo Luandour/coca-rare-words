@@ -16,15 +16,14 @@ function snip(text, d) {
 }
 function occ(d, limit, pin) {
   const n = d.o.length, list = d.o.slice(0, limit || n);
-  return list.map(ci => `<div class="oc"><span class="tm" ${pin ? `data-t="${CUES[ci].t ?? ""}"` : ""}>${when(ci)}</span>${snip(CUES[ci].text, d)}</div>`).join("") +
+  return list.map(ci => `<div class="oc"><span class="tm" ${pin ? `data-c="${ci}"` : ""}>${when(ci)}</span>${snip(CUES[ci].text, d)}</div>`).join("") +
     (limit && n > limit ? `<div><i>…and ${n - limit} more lines — click the row to pin them all</i></div>` : "");
 }
 const head = d => `<span class="hw">${esc(d.w)}</span>${d.rd && d.rd !== d.w ? ` <span style="opacity:.7">${esc(d.rd)}</span>` : ""}`;
 function pin(d) {
   const det = $("det"); det.hidden = false;
-  det.innerHTML = `<div style="display:flex;gap:8px;align-items:center">${head(d)}<span style="flex:1;opacity:.7">rank ${d.r || "—"} · ${d.c}× in ${d.o.length} lines · ${esc([...d.f.keys()].join(", "))}</span><button id="dx">✕</button></div>` +
-    occ(d, 0, true) + (CUES.some(c => c.t != null) ? `<div style="opacity:.6;margin-top:6px;font-size:12px">Click a time to copy it.</div>` : "");
-  $("dx").onclick = () => det.hidden = true;
+  det.innerHTML = `<div style="display:flex;gap:8px;align-items:center">${head(d)}<span style="flex:1;opacity:.7">rank ${d.r || "—"} · ${d.c}× in ${d.o.length} lines · ${esc([...d.f.keys()].join(", "))}</span></div>` +
+    occ(d, 0, true) + (CUES.some(c => c.t != null) ? `<div style="opacity:.6;margin-top:6px;font-size:12px">Click a time to copy that line.</div>` : "");
 }
 
 /* ---------- table ---------- */
@@ -92,7 +91,10 @@ tb.onmousemove = e => {
 };
 tb.onmouseleave = () => { tip.hidden = true; tip.dataset.i = "" };
 tb.onclick = e => { const tr = e.target.closest("tr"); if (tr) pin(view[+tr.dataset.i]) };
-$("det").onclick = e => { const t = e.target.dataset && e.target.dataset.t; if (t == null || t === "") return; navigator.clipboard.writeText(fmt(+t)); e.target.classList.add("ok"); setTimeout(() => e.target.classList.remove("ok"), 700) };
+$("det").onclick = e => { const c = e.target.dataset && e.target.dataset.c; if (c == null || c === "") return; navigator.clipboard.writeText(CUES[+c].text); e.target.classList.add("ok"); setTimeout(() => e.target.classList.remove("ok"), 700) };
+document.addEventListener("pointerdown",e=>{const det=$("det");if(!det.hidden&&!det.contains(e.target))det.hidden=true},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("det").hidden=true});
+
 $("csv").onclick = () => {
   const q = s => '"' + String(s).replace(/"/g, '""') + '"';
   const rows = [["Word", "Reading", "Forms", "Count", "JPDB rank", "First seen", "All times"], ...view.map(d => [d.w, d.rd, [...d.f.keys()].join(" "), d.c, d.r, fmt(CUES[d.o[0]].t), d.o.map(ci => (names.length > 1 ? names[CUES[ci].f] + " " : "") + fmt(CUES[ci].t)).join(" ")])];
