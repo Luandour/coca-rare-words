@@ -208,10 +208,9 @@ function snip(text,d){const re=new RegExp("\\b("+[...d.f.keys()].map(x=>x.replac
  let s=text,a="",b="";if(m&&text.length>95){const st=Math.max(0,m.index-35);s=text.slice(st,m.index+60);a=st>0?"…":"";b=m.index+60<text.length?"…":""}
  return a+esc(s).replace(new RegExp("\\b("+[...d.f.keys()].map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")\\b","gi"),"<mark>$1</mark>")+b}
 function occ(d,limit,pin){const n=d.o.length,list=d.o.slice(0,limit||n);
- return list.map(ci=>`<div class="oc"><span class="tm" ${pin?`data-t="${CUES[ci].t??""}"`:""}>${when(ci)}</span>${snip(CUES[ci].text,d)}</div>`).join("")+(limit&&n>limit?`<div><i>…and ${n-limit} more lines — click the row to pin them all</i></div>`:"")}
+ return list.map(ci=>`<div class="oc"><span class="tm" ${pin?`data-c="${ci}"`:""}>${when(ci)}</span>${snip(CUES[ci].text,d)}</div>`).join("")+(limit&&n>limit?`<div><i>…and ${n-limit} more lines — click the row to pin them all</i></div>`:"")}
 function pin(d){const det=$("det");det.hidden=false;
- det.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><span class="hw">${esc(d.w)}</span><span style="flex:1;opacity:.7">rank ${d.r||"—"} · ${d.c}× in ${d.o.length} lines · ${esc([...d.f.keys()].join(", "))}</span><button id="dx">✕</button></div>`+occ(d,0,true)+(CUES.some(c=>c.t!=null)?`<div style="opacity:.6;margin-top:6px;font-size:12px">Click a time to copy it.</div>`:"");
- $("dx").onclick=()=>det.hidden=true}
+ det.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><span class="hw">${esc(d.w)}</span><span style="flex:1;opacity:.7">rank ${d.r||"—"} · ${d.c}× in ${d.o.length} lines · ${esc([...d.f.keys()].join(", "))}</span></div>`+occ(d,0,true)+(CUES.some(c=>c.t!=null)?`<div style="opacity:.6;margin-top:6px;font-size:12px">Click a time to copy that line.</div>`:"");}
 function render(){const T=+$("n").value;
  view=data.filter(d=>d.r&&!d.inf&&d.r>T);
  const val={word:d=>d.w,count:d=>d.c,first:d=>d.o[0],rank:d=>d.r}[sk];
@@ -246,7 +245,10 @@ tb.onmousemove=e=>{const tr=e.target.closest("tr");if(!tr){tip.hidden=true;retur
  tip.hidden=false;tip.style.left=Math.max(6,Math.min(e.clientX+16,innerWidth-tip.offsetWidth-10))+"px";tip.style.top=Math.max(6,Math.min(e.clientY+16,innerHeight-tip.offsetHeight-10))+"px"};
 tb.onmouseleave=()=>{tip.hidden=true;tip.dataset.i=""};
 tb.onclick=e=>{const tr=e.target.closest("tr");if(tr)pin(view[+tr.dataset.i])};
-$("det").onclick=e=>{const t=e.target.dataset&&e.target.dataset.t;if(t==null||t==="")return;navigator.clipboard.writeText(fmt(+t));e.target.classList.add("ok");setTimeout(()=>e.target.classList.remove("ok"),700)};
+$("det").onclick=e=>{const c=e.target.dataset&&e.target.dataset.c;if(c==null||c==="")return;navigator.clipboard.writeText(CUES[+c].text);e.target.classList.add("ok");setTimeout(()=>e.target.classList.remove("ok"),700)};
+document.addEventListener("pointerdown",e=>{const det=$("det");if(!det.hidden&&!det.contains(e.target))det.hidden=true},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("det").hidden=true});
+
 $("csv").onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
  const rows=[["Word","Forms","Count","COCA rank","First seen","All times"],...view.map(d=>[d.w,[...d.f.keys()].join(" "),d.c,d.r,fmt(CUES[d.o[0]].t),d.o.map(ci=>(names.length>1?names[CUES[ci].f]+" ":"")+fmt(CUES[ci].t)).join(" ")])];
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="coca_words.csv";a.click()};
