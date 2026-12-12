@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Japanese Rare Word Finder</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5fb;--card:#fff;--fg:#1b2133;--mut:#6a7389;--bd:#e2e6f0;--ac:#5b4bdb;--ac2:#0aa5c9;--sh:0 1px 2px #1b213312,0 10px 30px #1b21331c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d111f;--card:#161b2e;--fg:#e9ecf7;--mut:#97a0ba;--bd:#273050;--ac:#8b7dff;--ac2:#35c8e8;--sh:0 1px 2px #0007,0 10px 32px #0008}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Sans","Yu Gothic UI","Meiryo",Arial,sans-serif;color:var(--fg);min-height:100vh;
+ background:radial-gradient(900px 380px at 8% -8%,#5b4bdb26,transparent),radial-gradient(700px 320px at 100% 0,#0aa5c91f,transparent),var(--bg)}
+.wrap{max-width:1060px;margin:0 auto;padding:26px 20px 90px}
+h1{font-size:30px;letter-spacing:-.02em;margin:0;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+.sub{color:var(--mut);margin:4px 0 0;max-width:680px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;box-shadow:var(--sh);padding:16px 18px;margin:16px 0}
+.dz{display:flex;flex-direction:column;align-items:center;gap:2px;padding:26px 16px;border:2px dashed var(--bd);border-radius:14px;cursor:pointer;color:var(--mut);transition:.15s;text-align:center}
+.dz svg{width:30px;height:30px;stroke:var(--ac);margin-bottom:4px}.dz b{color:var(--fg);font-size:15px}.dz small{opacity:.8}
+.dz:hover,body.drop .dz{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,transparent)}
+#f{display:none}#msg{margin-top:8px;color:var(--mut)}#msg:empty{display:none}#src{margin-top:10px}#src:empty{display:none}
+.chip{display:inline-flex;gap:4px;align-items:center;background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);border-radius:999px;padding:3px 4px 3px 12px;margin:0 6px 4px 0;font-weight:600}
+.chip button{border:0;background:transparent;color:inherit;cursor:pointer;padding:0 8px;font-size:13px;border-radius:50%}.chip button:hover{background:#8883}
+details.pd{margin-top:12px;border:1px solid var(--bd);border-radius:12px;padding:0 14px}
+details.pd summary{cursor:pointer;padding:10px 0;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details.pd summary::-webkit-details-marker{display:none}details.pd summary::before{content:"▸";color:var(--ac);transition:transform .15s}
+details.pd[open] summary::before{transform:rotate(90deg)}#pl{color:var(--mut);font-weight:400}
+textarea{width:100%;height:170px;resize:vertical;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:inherit;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-bottom:10px}
+textarea:focus,select:focus,input:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button,select,input[type=number]{font:inherit;color:inherit;padding:6px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--card);cursor:pointer;transition:.12s}
+button:hover,select:hover{border-color:var(--ac)}
+button.p{background:linear-gradient(90deg,var(--ac),var(--ac2));border:0;color:#fff;font-weight:600;box-shadow:0 4px 14px color-mix(in srgb,var(--ac) 40%,transparent)}
+button.p:hover{filter:brightness(1.08)}details.pd button.p{margin-bottom:12px}
+input[type=number]{width:92px;cursor:text;text-align:center;font-weight:600}input[type=range]{accent-color:var(--ac);flex:1;min-width:180px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.ctl+.ctl{margin-top:14px;padding-top:14px;border-top:1px solid var(--bd)}
+.ctl label.t{font-weight:600}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:3px 11px;font-size:12px;font-weight:600}
+.sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none}.sw input{display:none}
+.sw i{width:38px;height:22px;border-radius:999px;background:#8885;position:relative;transition:.15s}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0004}
+.sw input:checked+i{background:var(--ac)}.sw input:checked+i::after{left:19px}.sp{flex:1}
+#stats{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}#stats:empty{display:none}
+.pill{background:color-mix(in srgb,var(--fg) 7%,transparent);border-radius:999px;padding:3px 12px;color:var(--mut)}.pill b{color:var(--fg)}
+.pill.hi{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}.pill.hi b{color:var(--ac)}
+.lg{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;margin:10px 2px 0}
+.lg span{color:var(--c);font-weight:700;background:color-mix(in srgb,var(--c) 13%,transparent);padding:1px 10px;border-radius:999px}
+.b0{--c:#e5484d}.b1{--c:#f76808}.b2{--c:#c99700}.b3{--c:#2a9d68}.b4{--c:#8e4ec6}
+@media(prefers-color-scheme:dark){.b2{--c:#f0b429}.b3{--c:#3ccf91}.b4{--c:#b58cf0}}
+.tw{overflow:auto;max-height:66vh;border:1px solid var(--bd);border-radius:14px;margin-top:10px}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{position:sticky;top:0;z-index:2;background:var(--card);text-align:left;padding:10px 14px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);border-bottom:1px solid var(--bd)}
+td{padding:8px 14px;border-bottom:1px solid var(--bd)}th.n,td.n{text-align:right}th[data-k]{cursor:pointer;user-select:none}th[data-k]:hover{color:var(--fg)}th.on{color:var(--ac)}th.on::after{content:" ▼"}th.on.asc::after{content:" ▲"}
+#tb tr{cursor:pointer;background:color-mix(in srgb,var(--c) 9%,transparent);transition:background .1s}
+#tb tr:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}#tb td:first-child{border-left:4px solid var(--c);color:var(--mut);width:56px}
+#tb td:nth-child(2){font-size:15px}#tb td:nth-child(3){color:var(--mut)}
+.rk{display:inline-block;min-width:58px;text-align:center;padding:1px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
+.empty{text-align:center;color:var(--mut);padding:44px 10px}
+details.dp{margin-top:14px;color:var(--mut)}details.dp summary{cursor:pointer;font-weight:600}#dr{padding:8px 0;line-height:1.8}
+.hw{font-size:15px}
+mark{background:#ffd84d;color:#000;border-radius:4px;padding:0 3px}
+#tip,#det{background:var(--card);color:var(--fg);border:1px solid var(--bd);box-shadow:var(--sh)}
+#tip{position:fixed;z-index:50;max-width:440px;border-radius:12px;padding:10px 12px;pointer-events:none;font-size:13px;backdrop-filter:blur(8px)}
+#tip div,#det .oc{margin:3px 0}.tm{color:var(--ac);font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px}.tm small{color:var(--mut);font-weight:400}
+#det{position:fixed;right:18px;bottom:18px;width:420px;max-width:calc(100vw - 36px);max-height:58vh;overflow:auto;z-index:40;border-radius:16px;padding:12px 16px;box-shadow:0 12px 44px #0006}
+#det .tm{cursor:pointer;border-radius:6px;padding:0 4px;margin-left:-4px}#det .tm:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}#det .tm.ok{background:#2a9d6844}
+[hidden]{display:none!important}
+
+.jw{font-size:16px}.rd{color:var(--mut)}#boot{margin:12px 0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac)}body:not(.ready) .card,body:not(.ready) .tw{opacity:.5;pointer-events:none}
+
+.home{display:inline-block;margin-bottom:10px;color:var(--mut);text-decoration:none;font-size:13px}.home:hover{color:var(--ac)}
+</style></head><body>
+
+<div class="wrap">
+<a class="home" href="../">← Home</a><br>
+<h1>Japanese Rare Word Finder</h1>
+<p class="sub">Import Japanese subtitle files or paste a transcript. Words are put in dictionary form and ranked by the JPDB frequency list (anime, drama, novels). Hover a word to see when it is said; click a row to pin the full list.</p>
+
+<div id="boot" hidden>Loading the Japanese dictionary and frequency list… (first visit downloads about 20 MB)</div>
+<div class="card">
+ <label class="dz" for="f"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><b>Drop subtitle files here, or click to browse</b><small>.srt · .vtt · .ass · .txt — or an .mkv video with built-in Japanese subtitles</small></label>
+ <input type="file" id="f" multiple accept=".srt,.vtt,.ass,.ssa,.txt,.md,.mkv,.webm,.mp4,.m4v,.mov">
+ <div id="src"></div>
+ <div id="msg"></div>
+ <details class="pd" id="pd"><summary>Paste text instead <span id="pl"></span></summary>
+  <textarea id="t" placeholder="Paste text or a transcript here (timestamps like 0:12 are understood)…"></textarea>
+  <button class="p" id="go">Analyze pasted text</button></details>
+</div>
+
+<div class="card">
+ <div class="ctl"><label class="t" for="n">Hide the most common</label><input type="number" id="n" min="0" max="100000" step="500" value="5000"><span class="t">words</span>
+  <input type="range" id="r" min="0" max="100000" step="500" value="5000"><span class="chips" id="ch"></span></div>
+ <div class="ctl"><label class="sw"><input type="checkbox" id="g" checked><i></i>Group conjugations <span style="color:var(--mut)">(食べた, 食べない → 食べる)</span></label>
+    <span class="sp"></span><button id="cp">Copy words</button><button id="csv">Download CSV</button></div>
+</div>
+
+<div id="stats"></div>
+<div class="lg"><span class="b0">rank under 5k</span><span class="b1">5–10k</span><span class="b2">10–20k</span><span class="b3">20–40k</span><span class="b4">40k +</span></div>
+<div class="tw" id="tw" hidden><table><thead id="th"><tr><th>#</th><th data-k="word">Word</th><th>Reading</th><th>Forms in text</th><th class="n" data-k="count">Count</th><th class="n" data-k="first">First seen</th><th class="n" data-k="rank">JPDB rank</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="empty" id="empty"></div>
+<details class="dp"><summary>Dropped words (names, numbers, fillers, unknown)</summary><div id="dr"></div></details>
+</div>
+<div id="tip" hidden></div>
+<div id="det" hidden></div>
+<script type="module" src="app.js"></script></body></html>
